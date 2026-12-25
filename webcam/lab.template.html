@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IronWall · 手势实验室</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1219;color:#f7f5ed;margin:0;font:16px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;--amber:#ffae53;--line:#303945}
+main{width:min(1160px,92%);margin:4vh auto}header,footer,.row,section{display:flex;justify-content:space-between;align-items:center;gap:16px}header{border-bottom:1px solid var(--line);padding-bottom:14px}b,button{font-weight:650}em{color:var(--amber);font-style:normal}small,.mono{font:13px/1.6 Consolas,monospace;letter-spacing:1px}h1{font-size:clamp(26px,3vw,42px);margin:24px 0 16px;letter-spacing:-1px}h2,p{margin:0}p,footer,details{color:#a7b3c2;font-size:14px}section{align-items:stretch;gap:22px}.main{flex:1;min-width:0}aside{width:310px;border:1px solid var(--line);padding:20px;background:#151c25;border-radius:14px}article{border-bottom:1px solid var(--line);padding:14px 0}article p{margin:3px 0 0}article:last-child{border:0}.stage{position:relative;aspect-ratio:16/10;background:radial-gradient(ellipse,#233141,#101720);border:1px solid #354452;overflow:hidden;border-radius:14px;display:grid;place-items:center}
+canvas{max-height:100%;max-width:100%;position:absolute}#empty{text-align:center;padding:20px;position:relative}#empty svg{max-width:240px;width:65%;display:block;margin:auto auto 20px}#empty h2{font-size:20px;margin-bottom:5px}
+button{background:var(--amber);color:#171a20;border:none;font-size:15px;border-radius:8px;padding:12px 19px;cursor:pointer}button:disabled{opacity:.65}button.stop{background:#2e3948;color:white}#run{margin-top:15px;flex-wrap:wrap}aside h2{font-size:22px}#event{color:var(--amber);margin-top:3px}footer{margin-top:25px;border-top:1px solid var(--line);padding:16px 0;flex-wrap:wrap}input{width:100%;accent-color:var(--amber)}pre{white-space:pre-wrap;word-break:break-word;max-height:250px;overflow:auto}video{display:none}#stats{font-size:13px}
+@media(max-width:800px){section{flex-direction:column}aside{width:100%}#empty svg{width:33%;margin-bottom:6px}#empty h2{font-size:16px}#empty p{font-size:12px}header small{font-size:11px}}
+body.compact main{margin:10px auto;width:96%}body.compact header,body.compact footer,body.compact details,body.compact article:not(:last-child){display:none}
+body.compact h1{font-size:17px;margin:6px 0}body.compact section{display:block}
+body.compact aside{width:auto;padding:10px;margin-top:10px}body.compact article{padding:0}body.compact .stage{aspect-ratio:16/9}body.compact aside{margin-top:4px}
+body.compact #run{margin-top:6px}body.compact #start{padding:6px 12px}
+body.compact article p{display:none}body.compact #event{margin:3px 0}
+body.compact article input{display:block;margin:3px 0 7px;width:100%}
+</style>
+<main><header><b>PROTOCOL <em>/</em> IRONWALL</b><small>WEBCAM &nbsp; 02</small></header>
+<h1>手势实验室 <em>·</em> <span id="mode">指挥模式</span></h1>
+<section><div class="main"><div class="stage"><video muted playsinline></video><canvas width="960" height="600"></canvas>
+<div id="empty"><svg viewBox="0 0 220 128" fill="none" stroke="#8297ad" stroke-width="1.8"><path d="M2 25V3H26M194 3H218V25M218 102V125H194M26 125H2V102"/><g id="palm"><path d="M64 110L36 77L28 54L44 66L48 25L55 64L65 14L68 62L83 23L80 70L99 42L90 83L64 110L44 66L55 64L68 62L80 70L90 83"/><g stroke="#ffae53" fill="#ffae53"><circle cx="48" cy="25" r="3"/><circle cx="28" cy="54" r="3"/><circle cx="65" cy="14" r="3"/><circle cx="83" cy="23" r="3"/><circle cx="99" cy="42" r="3"/></g></g><use href="#palm" transform="translate(220 0) scale(-1 1)"/></svg>
+<h2 id="hint">双手放在画面中央</h2><p id="note">点击下方按钮，在浏览器中允许使用摄像头。</p></div></div>
+<div class="row" id="run"><button id="start">开启摄像头</button><select id="dominant" aria-label="主手" style="color:#ffb356;background:#151e29;border:1px solid #394858;border-radius:6px;padding:5px"><option value="Right">右手优先</option><option value="Left">左手优先</option></select><p id="stats">相机未开启</p></div></div>
+<aside><small>INPUT &nbsp; / &nbsp; <em id="hands">0 HANDS</em></small>
+<h2 id="event" aria-live="polite">等待手势</h2>
+<article><b>01　移动光标</b><p>伸出食指移动准星。双手入镜时，默认由右手控制，橙圈标出主手。</p></article>
+<article><b>02　拇指与食指捏合</b><p>指挥模式下放置防御塔，驾驶舱内发射导弹。任一手比 V 约 0.2 秒释放电球。张开后可再次触发。</p></article>
+<article><b>03　双手握拳</b><p>保持约 0.3 秒切换视角。切换后请同时张开双手，再做下一个动作。</p></article>
+<article><div class="row"><label for="gain">鼠标移动灵敏度</label><output id="gainVal">2.0×</output></div>
+<input type="range" id="gain" min="1" max="3" step="0.1" value="2">
+<p>虚线框对应整个屏幕。调高后手指只需移动更短的距离。</p>
+<div class="row"><label for="sens">捏合灵敏度</label><output id="val">34</output></div><input type="range" id="sens" min="18" max="55" value="34"><p>容易误触就调低，难以触发就调高。</p></article></aside></section>
+<footer><span>仅在本机识别，不录音、不保存画面。这里的动作仅用于测试，不控制游戏。</span><span>MediaPipe Hand Landmarker</span></footer>
+<details><summary>模型与开源许可</summary><p>MediaPipe Tasks Vision 0.10.14 · Google Hand Landmarker float16 v1</p><pre>@@LICENSE@@</pre></details></main>
+<script>
+@@GESTURES@@
+const $=s=>document.querySelector(s),video=$('video'), c=$('canvas'),ctx=c.getContext('2d'),btn=$('#start');
+let stream,model,raf,game,prev=[],lastFrame=-1,since=0,num=0,marker=null,aim=null,session=0;
+const snapshot=document.createElement('canvas'), frame=snapshot.getContext('2d',{alpha:false});
+const bridge=window.chrome?.webview;
+$('#dominant').onchange=()=>{prev=[];controls=new Controls()};
+let clickId=0,switchId=0,pulseId=0,controls=new Controls();
+if(bridge){
+ document.body.classList.add('compact');
+ $('footer span').textContent='本机识别 · 只向 IronWall 发送手势和坐标。游戏期间请保持此窗口开启。';
+ bridge.addEventListener('message',e=>{
+   if(e.data==='stop')stop();
+   if(game && (e.data==='pilot'||e.data==='command'))game.pilot=e.data==='pilot';
+ });
+}
+function send(hands,action,now,w,h) {
+ const cmd=controls.step(hands,now,w,h,game.pilot,$('#sens').value/100);
+ if(cmd.pulse)pulseId++;
+ if(action && !game.active)switchId++;
+ if(action && game.active && !cmd.flame && !cmd.progress)clickId++;
+ const coord=x=>pointerCoord(x,$('#gain').valueAsNumber,game.pilot);
+ if(bridge)bridge.postMessage(['frame',cmd.usable?1:0,coord(cmd.x),coord(cmd.y),clickId,switchId,cmd.flame?1:0,pulseId,cmd.progress].join(','));
+ return cmd;
+}
+const binary=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const url=(s,type)=>URL.createObjectURL(new Blob([binary(s)],{type}));
+async function init(){
+ const {HandLandmarker}=await import(url('@@LIB@@','text/javascript'));
+ return HandLandmarker.createFromOptions({
+  wasmLoaderPath:url('@@LOADER@@','text/javascript'),
+  wasmBinaryPath:url('@@WASM@@','application/wasm')
+ },{runningMode:'VIDEO',numHands:2,baseOptions:{modelAssetBuffer:binary('@@MODEL@@'),delegate:'CPU'}});
+}
+for(const [id,out] of [['gain','gainVal'],['sens','val']]){
+ const slider=$('#'+id), key='ironwall.'+id;
+ try{const saved=localStorage.getItem(key);if(saved!==null)slider.value=saved}catch{}
+ const display=()=>$('#'+out).textContent=id==='gain'?slider.valueAsNumber.toFixed(1)+'×':slider.value;
+ slider.oninput=()=>{display();try{localStorage.setItem(key,slider.value)}catch{}};
+ display();
+}
+function stop(msg='相机已关闭',help='可随时重新开始。'){
+ session++;cancelAnimationFrame(raf);clearTimeout(raf);
+ if(bridge)bridge.postMessage('off');
+ controls=new Controls();
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ ctx.clearRect(0,0,c.width,c.height);$('#empty').hidden=false;$('#hint').textContent=msg;$('#note').textContent=help;
+ btn.textContent='开启摄像头';btn.className='';btn.disabled=false;$('#stats').textContent='相机未开启';
+ $('#hands').textContent='0 HANDS';$('#event').textContent='等待手势';$('#mode').textContent='指挥模式';
+}
+function fail(err){
+ console.error(err);stop('未能启动识别',err.name==='NotAllowedError'?'请在浏览器中允许摄像头权限。':err.name==='NotFoundError'?'未找到摄像头，请检查设备。':err.message);
+}
+btn.onclick=async()=>{
+ if(stream){stop();return}
+ const token=++session;btn.disabled=true;$('#hint').textContent='正在准备本地识别…';
+ try{
+  model ??= await init();
+  if(token!==session)return;
+  const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:960},height:{ideal:600}},audio:false});
+  if(token!==session){camera.getTracks().forEach(t=>t.stop());return}
+  stream=camera;video.srcObject=stream;await video.play();if(token!==session)return;
+  stream.getVideoTracks()[0].onended=()=>{if(token===session)stop()};
+  c.width=snapshot.width=video.videoWidth;c.height=snapshot.height=video.videoHeight;
+  game=new GestureState();prev=[];lastFrame=-1;since=performance.now();num=0;aim=marker=null;
+  $('#empty').hidden=true;btn.disabled=false;btn.textContent='关闭摄像头';btn.className='stop';$('#stats').textContent='正在识别';
+  tick();
+ }catch(err){if(token===session)fail(err)}
+};
+function tick(){
+ try{
+ if(video.readyState>=2 && video.currentTime!==lastFrame){
+  lastFrame=video.currentTime;
+  const now=performance.now(),w=c.width,h=c.height;
+  // Acquire once. Inference and the mirrored preview must use exactly the same pixels.
+  if(video.videoWidth!==w || video.videoHeight!==h){
+   c.width=snapshot.width=video.videoWidth;c.height=snapshot.height=video.videoHeight;
+   prev=[];controls=new Controls();raf=setTimeout(tick,10);return;
+  }
+  frame.drawImage(video,0,0,w,h);
+  const result=model.detectForVideo(snapshot,now);
+  ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(snapshot,0,0,w,h);ctx.restore();
+  if(!game.pilot){
+    const span=.8/$('#gain').valueAsNumber;
+    ctx.save();ctx.strokeStyle='rgba(255,184,83,.8)';ctx.lineWidth=2;ctx.setLineDash([9,7]);
+    ctx.strokeRect(w*(1-span)/2,h*(1-span)/2,w*span,h*span);ctx.restore();
+  }
+  const detected=result.landmarks.map((hand,i)=>{
+    const p=hand.map(pt=>({x:(1-pt.x)*w,y:pt.y*h}));
+    const label=result.handedness[i]?.[0];
+    return {p,wrist:p[0],side:label?.categoryName,confidence:label?.score};
+  });
+  const hands=primaryFirst(detected,prev[0],$('#dominant').value).map(({p,wrist,side,confidence},i)=>{
+    const g=classify(p,prev[i]?.side===side && prev[i].pinch,$('#sens').value/100);
+    Object.assign(g,{wrist,side,confidence,primarySide:$('#dominant').value});
+    if(game.pilot && g.victory)g.pinch=false;
+    ctx.strokeStyle=g.fist?'#ff8764':g.pinch?'#ffb13e':'#6dfada';ctx.lineWidth=3;
+    for(const chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){
+     ctx.beginPath();for(const k of chain)ctx.lineTo(p[k].x,p[k].y);ctx.stroke();
+    }
+    ctx.fillStyle='white';for(const pt of p){ctx.beginPath();ctx.arc(pt.x,pt.y,3,0,Math.PI*2);ctx.fill()}
+    return g;
+  });
+  prev=hands;
+  const action=game.step(hands,now);
+  if(!hands.length || hands[0].fist)aim=null;
+  else if(!hands[0].fist){
+   const tip=hands[0].tip;
+   aim=tip;
+   ctx.strokeStyle='#ffac40';ctx.beginPath();ctx.arc(aim.x,aim.y,17,0,Math.PI*2);ctx.stroke();
+  }
+  const cmd=send(hands,action,now,w,h);
+  if(action){$('#event').textContent=action;marker={until:now+600,at:game.active?aim:null}}
+  if(marker && now<marker.until && marker.at){ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(marker.at.x,marker.at.y,22+(marker.until-now)*.055,0,Math.PI*2);ctx.stroke()}
+  if(!marker || marker.until<now)$('#event').textContent=game.lock && hands.length===2?'请张开双手':hands.map(g=>g.fist?'握拳':g.pinch?'捏合':'追踪中').join(' · ')||'等待手势';
+  if(cmd.progress)$('#event').textContent=cmd.progress===100?'电球 · 松开后可再次触发':'电球 · '+cmd.progress+'%';
+  if(cmd.flame)$('#event').textContent='火焰喷射';
+  $('#mode').textContent=game.pilot?'驾驶舱':'指挥模式';
+  $('#hands').textContent=hands.length+(hands.length===1?' HAND':' HANDS');
+  num++;if(now-since>=700){$('#stats').textContent=Math.round(num*1000/(now-since))+' FPS · 本地识别';since=now;num=0}
+ }
+ raf=bridge?setTimeout(tick,12):requestAnimationFrame(tick);
+ }catch(err){fail(err)}
+}
+window.onpagehide=()=>stop();
+document.addEventListener('visibilitychange',()=>{if(!bridge&&document.hidden&&stream)stop()});
+</script></html>

@@ -6,6 +6,8 @@
 
 <p>ECE4300 Human–Computer Interaction · Team Defected Robot · Windows</p>
 
+<p><strong>The original release requires Leap Motion. The local Windows prototype adds a pre-game choice of keyboard and mouse, webcam or Leap Motion.</strong></p>
+
 <p>
   <a href="media/gameplay-demo.mp4"><strong>Gameplay video (MP4)</strong></a>
   &nbsp;·&nbsp;
@@ -26,7 +28,11 @@
 
 A two-handed fist gesture switches views mid-wave. The same hands that place defenses can take over the mech when a lane needs direct support.
 
-## Play on Windows
+## Local three-mode build
+
+Open **IronWall.exe** in the complete local package. For webcam play, start the preview first, then launch the game. Press F8 to switch temporarily to the mouse. See [controls and build instructions](desktop/README.md). The Releases link still points to the original game.
+
+## Play the original Windows release
 
 1. Download the Windows x64 ZIP from [Releases](https://github.com/Penguinblast/protocol-ironwall/releases) and extract the whole archive.
 2. Connect a compatible Leap Motion Controller and start the [Ultraleap hand-tracking software](https://docs.ultraleap.com/hand-tracking/desktop-setup.html).
@@ -42,16 +48,18 @@ A two-handed fist gesture switches views mid-wave. The same hands that place def
 | Action | Push both hands forward | Trigger the energy pulse |
 | Action | Pinch with both hands | Activate the flame jet |
 
-## How the interaction works
+## Read the interaction code
 
-Ultraleap tracking provides hand pose data. The C# interaction scripts translate pose and gesture states into cursor, placement, movement, and skill inputs. The current view gates combat controls so the same gesture can have a different purpose in each mode.
+This repository contains the interaction layer, poster and demo recording. The downloadable game is the original course build. Testing these revised scripts in play requires the original project and a new build. See [integration and dependencies](docs/SOURCE.md).
 
-- [Hand tracking and cursor input](source/LeftController.cs) maps left-hand movement and grip to input.
-- [Right-hand recognition](source/RighthandDetector.cs) detects pinch and fist states.
-- [Skill input](source/SkillController.cs) maps gestures to cockpit controls and abilities.
-- [View state](source/Viewmanager.cs) coordinates the active mode and its gesture controls.
+| Start here | Design question |
+| --- | --- |
+| [Gesture state](source/GestureState.cs) | What happens when one hand releases the mouse while the other still pinches? |
+| [Cursor calibration](source/HandGestureTracker.cs) | How does palm position map to the screen if calibration fails? |
+| [Fists and pinches](source/RightHandGKey.cs) · [View state](source/ViewStateManager.cs) | How does a held gesture switch views only once? |
+| [Cockpit](source/SkillController.cs) · [Windows input](source/GestureInput.cs) | What releases controls on focus loss, tracking loss or a change of view? |
 
-See [Source and dependencies](docs/SOURCE.md) for the original editor version and the scope of the published code.
+Run `./tests/run.ps1` in Windows PowerShell. It checks cursor limits, shared mouse ownership and two-hand timing without a sensor. For physical testing use the [hardware checklist](docs/SOURCE.md#hardware-checklist).
 
 ## Team Defected Robot
 
